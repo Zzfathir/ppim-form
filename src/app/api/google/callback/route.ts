@@ -5,6 +5,7 @@ import { exchangeCode, SHEETS_SCOPE } from "@/lib/google/api";
 import { encryptSecret, verifyPayload } from "@/lib/google/crypto";
 import { editorOf, googleRedirectUri, sheetsDeps, STATE_COOKIE } from "@/lib/google/server";
 import { linkFormSheet } from "@/lib/google/sync";
+import { appUrl } from "@/lib/app-url";
 
 type State = { state: string; verifier: string; formId: string; profileId: string; exp: number };
 
@@ -14,7 +15,7 @@ export async function GET(request: NextRequest) {
   const deps = sheetsDeps();
   const saved = cfg ? verifyPayload<State>(request.cookies.get(STATE_COOKIE)?.value, cfg.tokenKey) : null;
   const back = (formId: string | undefined, status: string) => {
-    const res = NextResponse.redirect(new URL(formId ? `/forms/${formId}?tab=responses&sheets=${status}` : "/dashboard", request.url));
+    const res = NextResponse.redirect(appUrl(formId ? `/forms/${formId}?tab=responses&sheets=${status}` : "/dashboard", request));
     res.cookies.delete({ name: STATE_COOKIE, path: "/api/google" });
     return res;
   };

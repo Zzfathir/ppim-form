@@ -501,6 +501,10 @@ request wins** (the owner is the product owner); each change is noted here.
   with symlinks resolved (zip can't hold them). `output: "standalone"` is on only when `NEXT_OUTPUT=standalone`, so
   local `npm start` still works. `deploy/cpanel/app.js` is the startup file; it pins `HOSTNAME` to 127.0.0.1
   because Linux sets it to the machine name.
+- **Public address in redirects:** behind the host's LiteSpeed the app sees its own host as `localhost:3000`
+  (found after go-live: sign-in landed on localhost). Route-handler redirects use `appUrl()`
+  (`NEXT_PUBLIC_APP_URL` in production, the request's address in dev), and Server Actions allow
+  `NEXT_PUBLIC_APP_URL`'s host via `serverActions.allowedOrigins`.
 - **Node 22+** on the host: supabase-js warns that Node 20 support is ending.
 - **Next.js 16.4.6:** updated from 16.4.2 for published advisories (incl. one for self-hosted apps) before going live.
 

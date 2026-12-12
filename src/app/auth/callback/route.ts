@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isBootstrapSuperadmin } from "@/lib/env.server";
 import { safeReturnTo } from "@/lib/safe-redirect";
+import { appUrl } from "@/lib/app-url";
 
 /**
  * OAuth callback: exchanges the code for a session, applies the
@@ -11,19 +12,16 @@ import { safeReturnTo } from "@/lib/safe-redirect";
  * an app route (PRD A7).
  */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
   const code = searchParams.get("code");
   const next = safeReturnTo(searchParams.get("next"));
 
-  if (!code) {
-    return NextResponse.redirect(`${origin}/login?error=auth&returnTo=${encodeURIComponent(next)}`);
-  }
+  const failed = () => NextResponse.redirect(appUrl(`/login?error=auth&returnTo=${encodeURIComponent(next)}`, request));
+  if (!code) return failed();
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-  if (error || !data.user) {
-    return NextResponse.redirect(`${origin}/login?error=auth&returnTo=${encodeURIComponent(next)}`);
-  }
+  if (error || !data.user) return failed();
 
   const user = data.user;
   const viaGoogle = user.identities?.some((i) => i.provider === "google") ?? false;
@@ -47,5 +45,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(`${origin}${next}`);
+  return NextResponse.redirect(appUrl(next, request));
 }

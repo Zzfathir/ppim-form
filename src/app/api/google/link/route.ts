@@ -7,6 +7,7 @@ import { authUrl } from "@/lib/google/api";
 import { signPayload } from "@/lib/google/crypto";
 import { editorOf, googleRedirectUri, sheetsDeps, STATE_COOKIE } from "@/lib/google/server";
 import { linkFormSheet } from "@/lib/google/sync";
+import { appUrl } from "@/lib/app-url";
 
 /**
  * POST /api/google/link (form field `formId`): link a form to a new Google Sheet.
@@ -18,8 +19,8 @@ export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const formId = z.uuid().safeParse(form?.get("formId")).data;
   const back = (status: string) =>
-    NextResponse.redirect(new URL(`/forms/${formId ?? ""}?tab=responses&sheets=${status}`, request.url), { status: 303 });
-  if (!formId) return NextResponse.redirect(new URL("/dashboard", request.url), { status: 303 });
+    NextResponse.redirect(appUrl(`/forms/${formId ?? ""}?tab=responses&sheets=${status}`, request), { status: 303 });
+  if (!formId) return NextResponse.redirect(appUrl("/dashboard", request), { status: 303 });
 
   const cfg = googleSheetsConfig();
   const deps = sheetsDeps();
@@ -48,7 +49,7 @@ export async function POST(request: NextRequest) {
   response.cookies.set(STATE_COOKIE, signPayload({ state, verifier, formId, profileId: editor.profile.id, exp: Date.now() + 10 * 60_000 }, cfg.tokenKey), {
     httpOnly: true,
     sameSite: "lax",
-    secure: request.nextUrl.protocol === "https:",
+    secure: appUrl("/", request).protocol === "https:",
     path: "/api/google",
     maxAge: 600,
   });
