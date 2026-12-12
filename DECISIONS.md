@@ -220,8 +220,9 @@ ambiguous, or overridden by the owner. Newest phase at the bottom.
   - the honeypot and server validation do the rest;
   - CAPTCHA only if abuse appears (R7).
 
-  The client IP comes from the first `X-Forwarded-For` entry, then `X-Real-IP`. **The production reverse proxy must
-  set these** (note for Phase 7). Old windows are cleaned up opportunistically.
+  The client IP comes from Cloudflare's `CF-Connecting-IP` (production is behind Cloudflare; visitors can't fake it
+  there), then the first `X-Forwarded-For` entry, then `X-Real-IP`. Keep the subdomain *Proxied* in Cloudflare.
+  Someone who finds the server's own address could still fake these. Old windows are cleaned up opportunistically.
 - **Honeypot:** a hidden `website` field. If it's filled, the server answers with a normal success and stores
   nothing, so bots don't learn they were caught.
 - **No search indexing:** public form pages send `robots: noindex, nofollow`. Forms are for whoever has the link;
@@ -490,6 +491,18 @@ request wins** (the owner is the product owner); each change is noted here.
   Assumed: the host can run Node.js 20.9+; static-only/PHP hosting cannot run this app.
 - **Still assumed (owner to confirm):** semesters start 1 February and 1 September (`src/config/app.ts`);
   chapters are placeholders (Chapter 1–5) until the real list arrives.
+
+## Deployment (2026-12-11)
+
+- **Hosting:** `https://form.ppimalaysia.id`, cPanel "Setup Node.js App" (Passenger) behind Cloudflare (DNS proxied,
+  SSL Full (strict)). Cloud Supabase project `ppim-form` (ref `phivtpujrncwjrekchmc`, Singapore), chosen by the owner.
+- **Build off the host:** shared hosting is short on memory for `next build`, and a Windows build would carry Windows
+  binaries (sharp). `scripts/build-cpanel.sh` builds a Next.js standalone server in a Linux container and zips it
+  with symlinks resolved (zip can't hold them). `output: "standalone"` is on only when `NEXT_OUTPUT=standalone`, so
+  local `npm start` still works. `deploy/cpanel/app.js` is the startup file; it pins `HOSTNAME` to 127.0.0.1
+  because Linux sets it to the machine name.
+- **Node 22+** on the host: supabase-js warns that Node 20 support is ending.
+- **Next.js 16.4.6:** updated from 16.4.2 for published advisories (incl. one for self-hosted apps) before going live.
 
 ## Owner revision round 3 (2026-10-19)
 

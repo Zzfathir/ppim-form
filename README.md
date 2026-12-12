@@ -193,16 +193,16 @@ npm start -- --port 3000     # or let the host pick: PORT=xxxx npm start
 
 - **VPS:** keep it running with a process manager, e.g. `npx pm2 start npm --name ppim-form -- start` then
   `npx pm2 save`; put nginx (or Caddy) in front as a reverse proxy to `127.0.0.1:3000`.
-- **cPanel "Setup Node.js App":** Node 20+, application root = this folder, startup file = `server.js` with:
-  ```js
-  const { createServer } = require("node:http");
-  const next = require("next");
-  const app = next({ dev: false });
-  const handle = app.getRequestHandler();
-  app.prepare().then(() => createServer((req, res) => handle(req, res)).listen(process.env.PORT || 3000));
-  ```
-  Run `npm ci && npm run build` from the app's terminal, then restart the app. Building needs ~1.5 GB of RAM; if the host kills it, build on your own
-  computer with the production env file and upload the folder including `.next`.
+- **cPanel "Setup Node.js App"** (what production uses): the app is built on your own computer, not on the host.
+  1. Put the cloud values in `.env.supabase-cloud` (git-ignored): `NEXT_PUBLIC_SUPABASE_URL`,
+     `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_DB_PASSWORD`.
+  2. With Docker running: `scripts/build-cpanel.sh https://form.ppimalaysia.id`. It builds a Linux standalone server
+     in a container and writes `deploy/out/ppim-form-cpanel.zip` (`app.js` + `server/`, no `.env` files).
+  3. cPanel → Setup Node.js App → Create Application: Node 22+ (Supabase is dropping Node 20), mode Production,
+     application root `ppim-form`, the subdomain as URL, startup file `app.js`. Add the environment variables
+     (the five in *Environment variables* above, plus the `GOOGLE_*` ones for Sheets sync).
+  4. Upload the zip to the application root with File Manager, extract it (replace existing files), and click Restart.
+     Don't click "Run NPM Install": everything the server needs is already in `server/node_modules`.
 
 **Reverse proxy:** rate limiting reads the visitor's IP from the first `X-Forwarded-For` entry, so the proxy in
 front of the app must set it (nginx: `proxy_set_header X-Forwarded-For $remote_addr;`). On shared hosting, ask the host or
