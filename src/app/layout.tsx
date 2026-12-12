@@ -13,7 +13,7 @@ const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin
 export const metadata: Metadata = {
   title: { default: brand.name, template: `%s · ${brand.name}` },
   description: `${brand.name} — ${brand.orgName}`,
-  icons: { icon: brand.favicon, apple: brand.logo },
+  icons: { icon: brand.favicon, apple: brand.logo.src },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

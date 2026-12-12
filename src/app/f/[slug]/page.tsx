@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { preconnect } from "react-dom";
 import { getTranslations } from "next-intl/server";
 import { CheckCircle2, Lock } from "lucide-react";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { publicEnv } from "@/lib/env";
 import { getRespondent } from "@/lib/public-form/request";
 import { loadPublicForm, type PublicForm } from "@/lib/public-form/service";
 import { sharePath } from "@/lib/forms/share";
@@ -34,6 +36,8 @@ function sheet(form: Exclude<PublicForm, { state: "not_found" }>): SheetForm {
 
 export default async function PublicFormPage({ params }: PageProps<"/f/[slug]">) {
   const { slug } = await params;
+  // Banners and question pictures come from Supabase Storage: open that connection early.
+  preconnect(publicEnv.NEXT_PUBLIC_SUPABASE_URL);
   const user = await getRespondent();
   const form = await loadPublicForm(createAdminClient(), slug, user);
   if (form.state === "not_found") notFound();

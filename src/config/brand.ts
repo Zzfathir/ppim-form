@@ -2,13 +2,19 @@
  * Single source of truth for branding. A rebrand is a change to this file
  * (plus dropping new image files into /public if the logo changes).
  *
+ * The logo is imported, not referenced by path: the build gives it a hashed file
+ * name that browsers and Cloudflare cache for a year. Keep it small (192 px is
+ * enough for every place it's shown); it's served as is, without resizing.
+ *
  * Colors are injected as CSS variables in the root layout; every component
  * uses the design tokens in globals.css, never these hex values directly.
  */
+import logo from "../../public/logo.png";
+
 export const brand = {
   name: "PPIM Form",
   orgName: "PPI Malaysia",
-  logo: "/logo.png",
+  logo,
   favicon: "/favicon.png",
   colors: {
     /** Brand red from the PPI logo. Accent only (focus bars, links, highlights). */

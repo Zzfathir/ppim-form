@@ -29,7 +29,7 @@ export default async function OnboardingPage() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-4 py-12">
       <div className="w-full max-w-md rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
-        <Image src={brand.logo} alt={brand.orgName} width={56} height={56} priority />
+        <Image src={brand.logo} unoptimized alt={brand.orgName} width={56} height={56} priority />
         <h1 className="mt-5 text-2xl font-bold tracking-tight">{t("title", { app: brand.name })}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
         <OnboardingForm

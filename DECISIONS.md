@@ -505,6 +505,11 @@ request wins** (the owner is the product owner); each change is noted here.
   (found after go-live: sign-in landed on localhost). Route-handler redirects use `appUrl()`
   (`NEXT_PUBLIC_APP_URL` in production, the request's address in dev), and Server Actions allow
   `NEXT_PUBLIC_APP_URL`'s host via `serverActions.allowedOrigins`.
+- **Speed (free fixes):** the logo is 192 px (was 1080 px, 720 KB) and imported in `src/config/brand.ts`, so it's
+  served from `/_next/static/media` with a hashed name: cached for a year by browsers and Cloudflare, no image
+  optimizer work on the shared host (it was re-fetched from the origin on every visit). Public form pages
+  preconnect to Supabase so banners and question pictures start sooner. Static scripts and styles were already
+  cached at Cloudflare.
 - **Node 22+** on the host: supabase-js warns that Node 20 support is ending.
 - **Next.js 16.4.6:** updated from 16.4.2 for published advisories (incl. one for self-hosted apps) before going live.
 

@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <header className="sticky top-0 z-40 border-b bg-card">
         <div className="flex h-14 items-center gap-3 px-4 md:px-6">
           <Link href={home} className="flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-ring">
-            <Image src={brand.logo} alt="" width={32} height={32} priority />
+            <Image src={brand.logo} unoptimized alt="" width={32} height={32} priority />
             <span className="font-heading text-base font-bold tracking-tight">{brand.name}</span>
           </Link>
           <div className="ml-auto flex items-center gap-3">
